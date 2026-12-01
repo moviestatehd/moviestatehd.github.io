@@ -70,6 +70,19 @@ def short(text: str, limit: int = 155) -> str:
     return cut.rstrip(",.;:") + "…"
 
 
+def page_title(t: dict) -> str:
+    """Google shows about 60 characters of a title. Take the longest suffix that still fits, and
+    when a film name is very long drop the suffix rather than the year."""
+    name, year = t["title"], t["year"]
+    for suffix in (" - Cast, Story & Where to Watch", " - Where to Watch", ""):
+        cand = f"{name} ({year}){suffix}"
+        if len(cand) <= 62:
+            return cand
+    room = 62 - len(f" ({year})")
+    cut = name[:max(12, room)].rstrip(" :-,.")
+    return f"{cut} ({year})"
+
+
 def story_text(t: dict) -> str:
     """TMDB ships a handful of one-line overviews. Rather than leave a thin paragraph, add sentences
     built only from facts we already hold (date, runtime, director, genres) - no invented plot."""
@@ -96,18 +109,34 @@ def story_text(t: dict) -> str:
 
 
 def meta_description(t: dict) -> str:
-    """Long enough for a real snippet, honest about what the page holds."""
+    """A snippet Google will not cut and will not consider thin: 120-158 characters.
+
+    Built from the overview when it is long enough, then topped up with real facts (runtime,
+    director, genres) so short TMDB blurbs still produce a useful line.
+    """
     ov = (t.get("overview") or "").strip()
     year = t.get("year")
-    genres = ", ".join(t.get("genres") or [])
-    if len(ov) >= 80:
-        return short(f"{t['title']} ({year}): {ov}", 158)
-    # TMDB ships a few very short overviews; say what the page actually offers instead of padding.
-    return short(
-        f"{t['title']} ({year}) — {genres or 'film'} details, cast, ratings and where to watch it legally, "
-        f"on {BRAND}.",
-        158,
-    )
+    enr = ENRICH.get(str(t["id"])) or {}
+    genres = ", ".join((t.get("genres") or [])[:3])
+    head = f"{t['title']} ({year})"
+    base = f"{head}: {ov}" if ov else f"{head} - {genres or 'film'} details, cast and where to watch."
+    facts = []
+    if enr.get("runtime"):
+        facts.append(f"runs {enr['runtime']} min")
+    if enr.get("directors"):
+        facts.append("directed by " + enr["directors"][0])
+    if genres:
+        facts.append(genres)
+    tail = (" " + ", ".join(facts) + ".") if facts else ""
+    text = base if len(base) >= 120 else base + tail
+    if len(text) < 120:
+        text += " Ratings, cast and legal streaming options on MovieStateHD."
+    if len(text) <= 158:
+        return text
+    cut = text[:158]
+    if " " in cut:
+        cut = cut[: cut.rfind(" ")]
+    return cut.rstrip(" ,;:-") + "."
 
 
 # ---------------------------------------------------------------- head / shell
@@ -153,6 +182,11 @@ def head(
     page_class: str = "",
     preload_poster: str = "",
 ) -> str:
+    # Keep the whole <title> inside the ~62 characters Google shows: the brand is the least
+    # useful part of the line, so it is dropped before the film name or the year ever is.
+    core = title.replace(f" | {BRAND}", "").strip()
+    full = f"{core} | {BRAND}"
+    title = full if len(full) <= 62 else core
     ld = "".join(f'<script type="application/ld+json">{x}</script>' for x in (extra_ld or []))
     preload = (
         f'<link rel="preload" as="image" href="{esc(preload_poster)}" fetchpriority="high">' if preload_poster else ""
@@ -264,7 +298,10 @@ def poster_card(t: dict, rank: int | None = None, eager: bool = False) -> str:
     genre_html = f'<span class="card__genres">{esc(" · ".join(genres))}</span>' if genres else ""
     return f"""<a class="card" href="{esc(t['path'])}" title="{esc(t['title'])} ({t['year']})">
     <span class="card__media">
-      <img src="{esc(poster_url(t.get('poster'), 'w342'))}" alt="{esc(t['title'])} poster" width="342" height="513"
+      <img src="{esc(poster_url(t.get('poster'), 'w342'))}"
+           srcset="{esc(poster_url(t.get('poster'), 'w185'))} 185w, {esc(poster_url(t.get('poster'), 'w342'))} 342w, {esc(poster_url(t.get('poster'), 'w500'))} 500w"
+           sizes="(max-width: 520px) 44vw, (max-width: 820px) 30vw, (max-width: 1100px) 22vw, 16vw"
+           alt="{esc(t['title'])} poster" width="342" height="513"
            loading="{loading}" decoding="async"{prio}>
       <span class="card__scrim"></span>
       <span class="card__badge">HD</span>
@@ -329,7 +366,7 @@ def page_home(titles: list[dict]) -> str:
     num_list = "".join(
         f'<li><a href="{esc(t["path"])}">'
         f'<span class="num">{i + 1:02d}</span>'
-        f'<img src="{esc(poster_url(t.get("poster"), "w92"))}" alt="" width="48" height="72" loading="lazy" decoding="async">'
+        f'<img src="{esc(poster_url(t.get("poster"), "w92"))}" srcset="{esc(poster_url(t.get("poster"), "w92"))} 92w, {esc(poster_url(t.get("poster"), "w154"))} 154w" sizes="48px" alt="" width="48" height="72" loading="lazy" decoding="async">'
         f'<span class="nl__txt"><strong>{esc(t["title"])}</strong>'
         f'<em>{t["year"]} · ★ {(t.get("vote_average") or 0):.1f} · {(t.get("vote_count") or 0):,} votes</em>'
         f'<span class="nl__genres">{esc(" · ".join((t.get("genres") or [])[:3]))}</span></span>'
@@ -418,13 +455,6 @@ def page_movie(t: dict, related: list[dict], siblings: list[dict]) -> str:
             "datePublished": str(t["year"]),
             "genre": genres,
             "inLanguage": t.get("lang") or "en",
-            "aggregateRating": {
-                "@type": "AggregateRating",
-                "ratingValue": round(float(t.get("vote_average") or 0), 1),
-                "ratingCount": int(t.get("vote_count") or 0),
-                "bestRating": 10,
-                "worstRating": 1,
-            },
         },
         ensure_ascii=False,
     )
@@ -443,7 +473,7 @@ def page_movie(t: dict, related: list[dict], siblings: list[dict]) -> str:
     )
     rel = "".join(poster_card(r) for r in related)
     sib = "".join(poster_card(s) for s in siblings)
-    title_txt = f"{t['title']} ({t['year']}) — Story, Cast, Rating & Where to Watch"
+    title_txt = page_title(t)
     return (
         head(
             title=f"{title_txt} | {BRAND}",
@@ -463,7 +493,7 @@ def page_movie(t: dict, related: list[dict], siblings: list[dict]) -> str:
   <div class="film__bg" style="background-image:url('{esc(backdrop_url(t.get('backdrop'), 'w1280'))}')"></div>
   <div class="film__in">
     <div class="film__poster">
-      <img src="{esc(poster_url(t.get('poster'), 'w500'))}" alt="{esc(t['title'])} poster" width="500" height="750" fetchpriority="high" decoding="async">
+      <img src="{esc(poster_url(t.get('poster'), 'w500'))}" srcset="{esc(poster_url(t.get('poster'), 'w342'))} 342w, {esc(poster_url(t.get('poster'), 'w500'))} 500w" sizes="(max-width: 820px) 42vw, 300px" alt="{esc(t['title'])} poster" width="500" height="750" fetchpriority="high" decoding="async">
     </div>
     <div class="film__main">
       <h1>{esc(t['title'])}</h1>
@@ -563,13 +593,6 @@ def page_movie(t: dict, related: list[dict], siblings: list[dict]) -> str:
             **({"duration": f"PT{runtime}M"} if runtime else {}),
             **({"director": [{"@type": "Person", "name": d} for d in (enr.get("directors") or [])]} if director else {}),
             **({"actor": [{"@type": "Person", "name": c["name"]} for c in cast[:8]]} if cast else {}),
-            "aggregateRating": {
-                "@type": "AggregateRating",
-                "ratingValue": round(float(t.get("vote_average") or 0), 1),
-                "ratingCount": int(t.get("vote_count") or 0),
-                "bestRating": 10,
-                "worstRating": 1,
-            },
         },
         ensure_ascii=False,
     )
@@ -586,7 +609,7 @@ def page_movie(t: dict, related: list[dict], siblings: list[dict]) -> str:
         },
         ensure_ascii=False,
     )
-    title_txt = f"{t['title']} ({t['year']}) — Story, Cast, Rating & Where to Watch"
+    title_txt = page_title(t)
     meta_chips = [f"<span>{t['year']}</span>"]
     if runtime:
         meta_chips.append(f"<span>{runtime} min</span>")
@@ -614,7 +637,7 @@ def page_movie(t: dict, related: list[dict], siblings: list[dict]) -> str:
   </nav>
   <section class="film__head">
     <div class="film__poster">
-      <img src="{esc(poster_url(t.get('poster'), 'w500'))}" alt="{esc(t['title'])} poster" width="500" height="750" fetchpriority="high" decoding="async">
+      <img src="{esc(poster_url(t.get('poster'), 'w500'))}" srcset="{esc(poster_url(t.get('poster'), 'w342'))} 342w, {esc(poster_url(t.get('poster'), 'w500'))} 500w" sizes="(max-width: 820px) 42vw, 300px" alt="{esc(t['title'])} poster" width="500" height="750" fetchpriority="high" decoding="async">
       <span class="film__badge">HD</span>
     </div>
     <div class="film__info">
@@ -789,9 +812,33 @@ def main() -> None:
             page_list(f"Films of {y}", f"Every {y} release in the catalogue, with ratings and where to watch.", items, f"{SITE}/year/{y}/"),
         )
 
+    # Related links used to be the same top-12 of each genre, so 5,000 pages pointed at 126 films.
+    # Each page now starts at its own offset in a ranked genre pool and wraps, which spreads link
+    # equity across the whole catalogue while staying deterministic (same build, same output).
+    genre_pool: dict[str, list[dict]] = {}
+    for t in titles:
+        for g in t.get("genres") or []:
+            genre_pool.setdefault(g, []).append(t)
+    year_pool: dict[int, list[dict]] = {}
+    for t in titles:
+        year_pool.setdefault(t["year"], []).append(t)
+
+    def rotate(pool: list[dict], seed: int, take: int, skip_id: int) -> list[dict]:
+        if not pool:
+            return []
+        start = seed % len(pool)
+        out, i = [], 0
+        while len(out) < take and i < len(pool):
+            cand = pool[(start + i) % len(pool)]
+            if cand["id"] != skip_id:
+                out.append(cand)
+            i += 1
+        return out
+
     for i, t in enumerate(titles):
-        same_genre = [x for x in titles if x["id"] != t["id"] and set(x.get("genres") or []) & set(t.get("genres") or [])][:12]
-        same_year = [x for x in titles if x["id"] != t["id"] and x["year"] == t["year"]][:12]
+        primary = (t.get("genres") or ["Drama"])[0]
+        same_genre = rotate(genre_pool.get(primary, []), t["id"], 12, t["id"])
+        same_year = rotate(year_pool.get(t["year"], []), t["id"] // 3, 12, t["id"])
         write(f"movie/{t['slug']}/index.html", page_movie(t, same_genre, same_year))
 
     # sitemap: only pages written above
