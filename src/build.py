@@ -835,9 +835,40 @@ def main() -> None:
             i += 1
         return out
 
+    # Relevance and spread together: six genuinely close films (same genre combination, then the
+    # same primary genre) plus six rotated picks so internal links still reach the whole catalogue.
+    combo_pool: dict[tuple, list[dict]] = {}
+    for t in titles:
+        combo_pool.setdefault(tuple(sorted(t.get("genres") or [])), []).append(t)
+    for pool in combo_pool.values():
+        pool.sort(key=lambda x: -(x.get("score") or 0))
+    for pool in genre_pool.values():
+        pool.sort(key=lambda x: -(x.get("score") or 0))
+    for pool in year_pool.values():
+        pool.sort(key=lambda x: -(x.get("score") or 0))
+
+    def close_films(t: dict, take: int = 6) -> list[dict]:
+        combo = tuple(sorted(t.get("genres") or []))
+        picked, seen = [], {t["id"]}
+        for cand in combo_pool.get(combo, []):
+            if cand["id"] not in seen:
+                picked.append(cand); seen.add(cand["id"])
+            if len(picked) >= take:
+                return picked
+        primary = (t.get("genres") or ["Drama"])[0]
+        for cand in genre_pool.get(primary, []):
+            if cand["id"] not in seen:
+                picked.append(cand); seen.add(cand["id"])
+            if len(picked) >= take:
+                break
+        return picked
+
     for i, t in enumerate(titles):
         primary = (t.get("genres") or ["Drama"])[0]
-        same_genre = rotate(genre_pool.get(primary, []), t["id"], 12, t["id"])
+        near = close_films(t, 6)
+        near_ids = {x["id"] for x in near} | {t["id"]}
+        spread_pool = [x for x in genre_pool.get(primary, []) if x["id"] not in near_ids]
+        same_genre = near + rotate(spread_pool, t["id"], 12 - len(near), t["id"])
         same_year = rotate(year_pool.get(t["year"], []), t["id"] // 3, 12, t["id"])
         write(f"movie/{t['slug']}/index.html", page_movie(t, same_genre, same_year))
 
