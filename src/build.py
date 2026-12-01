@@ -186,7 +186,8 @@ def head(
     # useful part of the line, so it is dropped before the film name or the year ever is.
     core = title.replace(f" | {BRAND}", "").strip()
     full = f"{core} | {BRAND}"
-    title = full if len(full) <= 62 else core
+    # Pages whose headline already opens with the brand (the home page) must not repeat it.
+    title = core if core.startswith(BRAND) else (full if len(full) <= 62 else core)
     ld = "".join(f'<script type="application/ld+json">{x}</script>' for x in (extra_ld or []))
     preload = (
         f'<link rel="preload" as="image" href="{esc(preload_poster)}" fetchpriority="high">' if preload_poster else ""
