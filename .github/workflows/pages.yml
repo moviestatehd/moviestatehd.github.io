@@ -1,0 +1,45 @@
+name: Deploy MovieStateHD
+
+# Builds the static site from the committed data and publishes it to GitHub Pages.
+# No TMDB key is needed here: the build reads data/index-set.json and data/enrich.json,
+# so a deploy can never leak a key and can never depend on the TMDB API being up.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build static pages
+        run: python3 src/build.py
+      - name: Verify every page
+        run: python3 src/verify.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

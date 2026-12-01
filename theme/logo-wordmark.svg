@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 48" width="300" height="48" role="img" aria-label="MovieStateHD">
+  <defs>
+    <linearGradient id="wm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff0055"/><stop offset="1" stop-color="#ff4d86"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="13" fill="url(#wm)"/>
+  <path d="M19.5 15.2 34 24l-14.5 8.8V15.2Z" fill="#1a0407"/>
+  <text x="60" y="33" font-family="Manrope, Inter, system-ui, sans-serif" font-size="25" font-weight="800" letter-spacing="-0.6" fill="currentColor">MovieState<tspan fill="url(#wm)">HD</tspan></text>
+</svg>

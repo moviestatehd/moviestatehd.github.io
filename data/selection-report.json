@@ -1,0 +1,131 @@
+{
+ "built_at": "2026-12-01",
+ "count": 5000,
+ "dropped": 9,
+ "refilled": 9,
+ "candidates_ready": 74,
+ "unique_ids": 5000,
+ "unique_paths": 5000,
+ "no_poster": 0,
+ "no_backdrop": 0,
+ "no_genres": 0,
+ "thin_overview": 38,
+ "long_paths": 13,
+ "dupe_title_year": 0,
+ "by_year": {
+  "2011": 251,
+  "2012": 226,
+  "2013": 259,
+  "2014": 290,
+  "2015": 267,
+  "2016": 274,
+  "2017": 297,
+  "2018": 306,
+  "2019": 327,
+  "2020": 245,
+  "2021": 449,
+  "2022": 433,
+  "2023": 392,
+  "2024": 382,
+  "2025": 341,
+  "2026": 261
+ },
+ "by_genre": {
+  "Drama": 2234,
+  "Comedy": 1567,
+  "Thriller": 1242,
+  "Action": 1234,
+  "Adventure": 827,
+  "Romance": 730,
+  "Crime": 664,
+  "Horror": 634,
+  "Fantasy": 633,
+  "Animation": 629,
+  "Science Fiction": 621,
+  "Family": 573,
+  "Mystery": 407,
+  "History": 338,
+  "Music": 178,
+  "Documentary": 172,
+  "War": 160,
+  "TV Movie": 125,
+  "Western": 70
+ },
+ "votes": {
+  "min": 33,
+  "median": 909,
+  "max": 42093
+ },
+ "top10": [
+  {
+   "rank": 1,
+   "title": "Spider-Man: No Way Home",
+   "year": 2021,
+   "path": "/movie/spider-man-no-way-home-2021/",
+   "votes": 23664
+  },
+  {
+   "rank": 2,
+   "title": "Spider-Man: Brand New Day",
+   "year": 2026,
+   "path": "/movie/spider-man-brand-new-day-2026/",
+   "votes": 7247
+  },
+  {
+   "rank": 3,
+   "title": "Project Hail Mary",
+   "year": 2026,
+   "path": "/movie/project-hail-mary-2026/",
+   "votes": 9092
+  },
+  {
+   "rank": 4,
+   "title": "Spider-Man: Across the Spider-Verse",
+   "year": 2023,
+   "path": "/movie/spider-man-across-the-spider-verse-2023/",
+   "votes": 9626
+  },
+  {
+   "rank": 5,
+   "title": "Top Gun: Maverick",
+   "year": 2022,
+   "path": "/movie/top-gun-maverick-2022/",
+   "votes": 11988
+  },
+  {
+   "rank": 6,
+   "title": "Oppenheimer",
+   "year": 2023,
+   "path": "/movie/oppenheimer-2023/",
+   "votes": 13022
+  },
+  {
+   "rank": 7,
+   "title": "Dune",
+   "year": 2021,
+   "path": "/movie/dune-2021/",
+   "votes": 16089
+  },
+  {
+   "rank": 8,
+   "title": "Zack Snyder's Justice League",
+   "year": 2021,
+   "path": "/movie/zack-snyders-justice-league-2021/",
+   "votes": 11340
+  },
+  {
+   "rank": 9,
+   "title": "Puss in Boots: The Last Wish",
+   "year": 2022,
+   "path": "/movie/puss-in-boots-the-last-wish-2022/",
+   "votes": 9425
+  },
+  {
+   "rank": 10,
+   "title": "Dune: Part Two",
+   "year": 2024,
+   "path": "/movie/dune-part-two-2024/",
+   "votes": 9103
+  }
+ ]
+}

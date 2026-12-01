@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="MovieStateHD">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff0055"/><stop offset="1" stop-color="#ff4d86"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5500ff"/><stop offset="1" stop-color="#7b3dff"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="13" fill="url(#g)"/>
+  <path d="M19.5 15.2 34 24l-14.5 8.8V15.2Z" fill="#1a0407"/>
+  <circle cx="38.5" cy="9.5" r="3.5" fill="#1a0407" opacity=".22"/>
+</svg>

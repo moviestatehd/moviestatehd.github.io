@@ -1,0 +1,8 @@
+dist/
+shots/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+theme/preview.html
+theme/*.png
