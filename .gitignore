@@ -6,3 +6,7 @@ __pycache__/
 .DS_Store
 theme/preview.html
 theme/*.png
+
+# The 20 MB plain copy stays local; the repository carries data/enrich2.json.gz
+# and src/build.py unpacks it in memory.
+data/enrich2.json

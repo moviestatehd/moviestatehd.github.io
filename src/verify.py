@@ -52,13 +52,31 @@ def main() -> int:
     problems = {
         "no_title": [], "no_desc": [], "no_canonical": [], "bad_h1": [],
         "no_og_image": [], "bad_ld": [], "broken_link": [], "dup_canonical": [],
+        "no_section": [], "no_analytics": [],
     }
+
+    # A movie page without these is a shell: the six sections are the whole point of it.
+    # They come from data/enrich2.json, so this also catches that file going missing again.
+    # Always present on a movie page. Gallery and reviews depend on TMDB having stills and
+    # written reviews, so they are checked as a pair: a page must carry reviews or the
+    # "How it was received" block that stands in when there are none.
+    REQUIRED_SECTIONS = ('id="where-to-watch"', 'id="more"')
+    RECEPTION_EITHER = ('id="reviews"', 'id="reception"')
+    # These depend on TMDB having the data, so they are reported as coverage, not failures.
+    OPTIONAL_SECTIONS = {'cast': 'id="cast"', 'gallery': 'id="gallery"', 'production': 'id="production"'}
+    coverage = {k: 0 for k in OPTIONAL_SECTIONS}
+    movie_pages = 0
+    ANALYTICS_MARK = 's2c-pulse.s2c.workers.dev/s.js'
     canon_seen = {}
     internal_links = 0
 
     for p in pages:
         html = open(p, encoding="utf-8", errors="replace").read()
         rel = os.path.relpath(p, DIST)
+        # Search Console verification files sit in the root but are not site pages:
+        # they must stay byte-exact and carry no head, no analytics, no canonical.
+        if "google-site-verification" in html[:120]:
+            continue
         m = RE_TITLE.search(html)
         if not m or not m.group(1).strip():
             problems["no_title"].append(rel)
@@ -82,6 +100,18 @@ def main() -> int:
             except Exception:
                 problems["bad_ld"].append(rel)
                 break
+        if ANALYTICS_MARK not in html:
+            problems["no_analytics"].append(rel)
+        if rel.startswith("movie" + os.sep) and rel.count(os.sep) == 2 and rel.endswith("index.html"):
+            movie_pages += 1
+            for name, mark in OPTIONAL_SECTIONS.items():
+                if mark in html:
+                    coverage[name] += 1
+            missing = [x for x in REQUIRED_SECTIONS if x not in html]
+            if not any(x in html for x in RECEPTION_EITHER):
+                missing.append('reviews-or-reception')
+            if missing:
+                problems["no_section"].append(f"{rel} -> missing {len(missing)}: {', '.join(m.split('=')[1].strip(chr(34)) for m in missing)}")
         for url in RE_HREF.findall(html) + RE_SRC.findall(html):
             if url.startswith("/") and not url.startswith("//"):
                 internal_links += 1
@@ -106,6 +136,9 @@ def main() -> int:
     print(f"internal links checked {internal_links}")
     print(f"sitemap urls           {len(sm_urls)} | missing files {len(sm_missing)}")
     print(f"search index entries   {idx_n}")
+    if movie_pages:
+        parts = " | ".join(f"{k} {v * 100 // movie_pages}%" for k, v in coverage.items())
+        print(f"movie page coverage    {parts} (of {movie_pages}, data-dependent)")
     print("")
     total = 0
     for k, v in problems.items():

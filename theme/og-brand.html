@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Manrope; src: url("file:///app/conversations/6b02d16c5ba2270f76d7c75c/moviestatehd/theme/fonts/manrope-var.woff2") format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: Inter; src: url("file:///app/conversations/6b02d16c5ba2270f76d7c75c/moviestatehd/theme/fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    font-family: Manrope, Inter, sans-serif;
+    background: #06070a;
+    color: #fff;
+    overflow: hidden;
+    position: relative;
+  }
+  .glow-a { position: absolute; width: 700px; height: 700px; right: -180px; top: -260px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,0,85,.42) 0%, rgba(255,0,85,0) 68%); }
+  .glow-b { position: absolute; width: 620px; height: 620px; left: -220px; bottom: -300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(85,0,255,.38) 0%, rgba(85,0,255,0) 68%); }
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 60px 60px; }
+  .wrap { position: relative; display: flex; align-items: center; height: 100%; padding: 0 74px; gap: 40px; }
+
+  .left { flex: 1 1 auto; max-width: 640px; }
+  .mark { display: flex; align-items: center; gap: 16px; margin-bottom: 34px; }
+  .mark svg { width: 62px; height: 62px; }
+  .mark .name { font-size: 33px; font-weight: 800; letter-spacing: -.9px; }
+  .mark .name em { font-style: normal; color: #ff0055; }
+
+  h1 { font-size: 62px; line-height: 1.04; letter-spacing: -2.4px; font-weight: 800; }
+  h1 span { background: linear-gradient(100deg, #ff0055, #b45cff 55%, #7b5cff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  p.sub { margin-top: 22px; font-size: 25px; line-height: 1.42; color: #a9adb8; font-family: Inter, sans-serif; font-weight: 400; max-width: 520px; }
+  .pills { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+  .pill { font-family: Inter, sans-serif; font-size: 16px; font-weight: 600; color: #d6d9e2;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.045);
+    border-radius: 999px; padding: 9px 17px; }
+  .url { margin-top: 34px; font-family: Inter, sans-serif; font-size: 17px; color: #6f7482; letter-spacing: .2px; }
+
+  .fan { position: relative; width: 430px; height: 470px; flex: 0 0 auto; }
+  .fan img { position: absolute; width: 268px; height: 402px; object-fit: cover; border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.16); box-shadow: 0 34px 70px rgba(0,0,0,.72); }
+  .fan .p1 { left: 0; top: 46px; transform: rotate(-8deg); z-index: 1; }
+  .fan .p2 { left: 84px; top: 20px; transform: rotate(-1deg); z-index: 3; }
+  .fan .p3 { left: 168px; top: 52px; transform: rotate(7deg); z-index: 2; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="glow-a"></div>
+  <div class="glow-b"></div>
+  <div class="wrap">
+    <div class="left">
+      <div class="mark">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="18" fill="#ff0055"/>
+          <path d="M25 19.5v25l21-12.5-21-12.5z" fill="#fff"/>
+        </svg>
+        <div class="name">MovieState<em>HD</em></div>
+      </div>
+      <h1>Movies worth<br><span>your evening.</span></h1>
+      <p class="sub">5,000 hand-picked films from the last fifteen years, with the cast, the trailer and every legal place to watch.</p>
+      <div class="pills">
+        <span class="pill">Ratings &amp; reviews</span>
+        <span class="pill">Cast &amp; stills</span>
+        <span class="pill">Where to watch</span>
+      </div>
+      <div class="url">moviestatehd.github.io</div>
+    </div>
+    <div class="fan">
+      <img class="p1" src="https://image.tmdb.org/t/p/w342/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg" alt="">
+      <img class="p2" src="https://image.tmdb.org/t/p/w342/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg" alt="">
+      <img class="p3" src="https://image.tmdb.org/t/p/w342/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg" alt="">
+    </div>
+  </div>
+</body>
+</html>
